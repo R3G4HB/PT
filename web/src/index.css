@@ -1,0 +1,70 @@
+@import "tailwindcss";
+
+/*
+ * THEMING: change colours here only. Components use these tokens
+ * (bg-surface, text-muted, text-gain, ...), so one edit re-skins the app.
+ */
+@theme {
+  --color-canvas: #f6f7f9;
+  --color-surface: #ffffff;
+  --color-line: #e4e7ec;
+  --color-ink: #1b1f27;
+  --color-muted: #667085;
+  --color-accent: #2563eb;
+  --color-gain: #0f9d58;
+  --color-loss: #d93025;
+  --color-warn: #b45309;
+}
+
+:root.dark {
+  --color-canvas: #0f1217;
+  --color-surface: #171b22;
+  --color-line: #2a303a;
+  --color-ink: #e8eaee;
+  --color-muted: #9aa3b2;
+  --color-accent: #6ea0ff;
+  --color-gain: #3ddc84;
+  --color-loss: #ff6b60;
+  --color-warn: #f0b04a;
+}
+
+/*
+ * Asset-class colours (badges, filter chips, value bars). Change them here.
+ * Not in @theme because they are used through var(), not as utility classes.
+ */
+:root {
+  --cls-equity: #2563eb;
+  --cls-foreign: #7c3aed;
+  --cls-mf-equity: #0d9488;
+  --cls-mf-debt: #0891b2;
+  --cls-gold: #ca8a04;
+  --cls-sgb: #d97706;
+  --cls-bond: #4f46e5;
+  --cls-fd: #64748b;
+  --cls-ppf: #16a34a;
+  --cls-nps: #db2777;
+  --cls-crypto: #ea580c;
+  --cls-other: #6b7280;
+}
+:root.dark {
+  --cls-equity: #6ea0ff;
+  --cls-foreign: #a78bfa;
+  --cls-mf-equity: #2dd4bf;
+  --cls-mf-debt: #22d3ee;
+  --cls-gold: #facc15;
+  --cls-sgb: #fbbf24;
+  --cls-bond: #818cf8;
+  --cls-fd: #94a3b8;
+  --cls-ppf: #4ade80;
+  --cls-nps: #f472b6;
+  --cls-crypto: #fb923c;
+  --cls-other: #9ca3af;
+}
+
+body {
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-family: -apple-system, "Segoe UI", system-ui, sans-serif;
+}
+
+.num { font-variant-numeric: tabular-nums; }
