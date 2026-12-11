@@ -1,3 +1,4 @@
+import Fastify from "fastify";
 import { resolve } from "node:path";
 import { openDb, openPostgresDb } from "./db.js";
 import { buildApp } from "./build-app.js";
