@@ -2,7 +2,7 @@ import { resolve } from "node:path";
 import { openDb, openPostgresDb } from "./db.js";
 import { buildApp } from "./app.js";
 
-const port = Number(process.env.PORT ?? 8787);
+const port = Number(process.env.PORT ?? 3000);
 if (!Number.isInteger(port) || port < 1024 || port > 65535) throw new Error("Invalid PORT");
 const autoRefreshMinutes = Number(process.env.AUTO_REFRESH_MINUTES ?? 30);
 if (!Number.isInteger(autoRefreshMinutes) || autoRefreshMinutes < 0 || autoRefreshMinutes > 1440 || (autoRefreshMinutes > 0 && autoRefreshMinutes < 5)) {

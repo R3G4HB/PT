@@ -23,5 +23,8 @@
     "typescript": "^7.0.2",
     "vitest": "^5.1.2",
     "@types/pg": "^8.15.6"
+  },
+  "engines": {
+    "node": ">=24"
   }
 }

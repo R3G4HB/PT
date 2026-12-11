@@ -1,77 +1,40 @@
 # Portfolio Tracker v1.6.2 (Zerodha, India)
 
-A personal portfolio tracker for Indian and US investments. v1.6.2 adds a hosted deployment path using **Vercel + Render + Supabase PostgreSQL + Supabase Auth**, while retaining the existing portfolio UI, FIFO/XIRR/tax domain, Zerodha and IBKR imports, ESPP/RSU tracking, AMFI and quote synchronization.
+A personal portfolio tracker for Indian and US investments. v1.6.2 removes the Render dependency: **Vercel hosts both the frontend and Fastify API, while Supabase provides PostgreSQL and Google authentication**. The existing portfolio UI, FIFO/XIRR/tax domain, IBKR imports, ESPP/RSU tracking, AMFI and quote synchronization are retained.
 
-## v1.6.2 architecture
+## Architecture
 
-- **Frontend:** React + Vite, hosted on Vercel.
-- **API:** Fastify + Node.js, hosted on Render.
-- **Database:** Supabase PostgreSQL. A single dedicated worker connection preserves the synchronous data-access contract of the v1.5 domain layer; this is intended for a low-concurrency personal application.
-- **Authentication:** Supabase email/password authentication. The backend verifies the Supabase user on every protected API request and permits only the configured `SUPABASE_ALLOWED_USER_ID`.
-- **Privacy:** the PostgreSQL connection string and Kite secrets remain server-side. The browser receives only the Supabase anon key and the user's access token.
+- **Frontend:** React + Vite on Vercel (existing frontend project).
+- **API:** Fastify + Node.js on Vercel Functions (a separate Vercel project rooted at `server/`).
+- **Database:** Supabase PostgreSQL using the Transaction Pooler for serverless connections.
+- **Authentication:** Supabase Auth / Google OAuth. The API verifies the Supabase user on every protected request and permits only the configured `SUPABASE_ALLOWED_USER_ID`.
+- **Privacy:** Database connection string and optional Kite secrets stay in the API project's server-side environment variables. The browser receives only the Supabase anon key and the user's access token.
 
-The backend uses a single allowed user ID. This is deliberately a single-user deployment, not a multi-user SaaS. Do not remove the allow-list check or expose the database connection string.
+The backend is intentionally single-user. Do not remove the user allow-list check or expose the database connection string.
 
-## Deploy on Vercel + Render
+## Deploy on Vercel + Supabase (no Render)
 
-### A. Create Supabase project and user
+Follow [`DEPLOYMENT.md`](DEPLOYMENT.md) for the complete dashboard-only steps. In short:
 
-1. Create a Supabase project at https://supabase.com/dashboard.
-2. In **Authentication → Users**, create your own email/password user. Confirm the email if confirmation is enabled.
-3. Copy that user's UUID. This becomes `SUPABASE_ALLOWED_USER_ID` in Render.
-4. In **Project Settings → API**, copy the Project URL and anon/public key.
-5. In **Project Settings → Database → Connect**, choose the **Session pooler** connection string. Use the pooler host and port shown by Supabase. URL-encode special characters in the database password. This becomes `DATABASE_URL` in Render.
-6. Do not use the Supabase `service_role` key in the browser. This app uses the anon key for identity verification and a private database connection on the server.
+1. Keep your existing Supabase project, Google login, and six `public` Portfolio Tracker tables.
+2. Create a **second Vercel project** from the same GitHub repository with Root Directory set to `server`. Add the API environment variables and deploy.
+3. In the existing frontend Vercel project, set `VITE_API_BASE_URL` to the new API project's Vercel URL, plus the existing Supabase URL and anon key. Redeploy the frontend.
+4. Set the frontend production URL as `WEB_ORIGIN` in the API project and as the Supabase Auth Site URL / Redirect URL.
+5. Test the API health endpoint and sign in with Google.
 
-The backend creates its PostgreSQL tables and indexes automatically on first start.
+The API uses Vercel's Node.js runtime and Fastify; it is not a Supabase Edge Function. This keeps the existing Node.js API/domain implementation intact.
 
-### B. Deploy the API to Render
+## Zerodha limitation on serverless hosting
 
-1. Push this project to a **private GitHub repository**. Do not commit `.env` files, database dumps or API secrets.
-2. In Render, choose **New → Blueprint** and connect the repository. Render reads `render.yaml` and creates `portfolio-tracker-api`.
-3. In the Render service's Environment page, set:
-   - `DATABASE_URL` = Supabase Session Pooler connection string.
-   - `SUPABASE_URL` = Supabase Project URL.
-   - `SUPABASE_ANON_KEY` = Supabase anon/public key.
-   - `SUPABASE_ALLOWED_USER_ID` = UUID of your user created in step A.
-   - `WEB_ORIGIN` = your final Vercel URL, e.g. `https://portfolio-tracker-yourname.vercel.app` (no trailing slash).
-   - `KITE_API_KEY` and `KITE_API_SECRET` = optional; required only for live Zerodha login/sync.
-4. Deploy. Confirm `https://YOUR-API.onrender.com/api/health` returns `{"ok":true}`.
-
-Render's free service can sleep after inactivity; the first request after sleep may be slow. The Supabase database remains separate from Render's ephemeral filesystem.
-
-### C. Deploy the frontend to Vercel
-
-1. In Vercel, choose **Add New → Project** and import the same GitHub repository.
-2. Keep the project root directory at the repository root. The included `vercel.json` supplies the Vite build and output settings.
-3. Add these environment variables in Vercel (Production and Preview only if you intend to use preview deployments):
-   - `VITE_API_BASE_URL` = `https://YOUR-API.onrender.com` (no trailing slash).
-   - `VITE_SUPABASE_URL` = Supabase Project URL.
-   - `VITE_SUPABASE_ANON_KEY` = Supabase anon/public key.
-4. Deploy. Open the Vercel URL and sign in with the user created in Supabase.
-5. If you change environment variables, redeploy the Vercel project.
-
-### D. Supabase Auth URL settings
-
-In Supabase **Authentication → URL Configuration**:
-- Set Site URL to the Vercel production URL.
-- Add the Vercel production URL to Redirect URLs.
-- Add any Vercel preview URL only if you intend to use it. Keep the Render API origin in `WEB_ORIGIN`.
-
-### E. Optional Zerodha Kite setup
-
-In the Kite developer console, set the redirect URL to:
-`https://YOUR-API.onrender.com/api/kite/callback`
-
-Set `KITE_API_KEY` and `KITE_API_SECRET` in Render. Kite sessions are held in backend memory and expire daily; after a Render restart or sleep, log in again. The callback uses a one-time in-memory state value.
+The current Kite login state and access token are held in process memory. Vercel may use different function instances for the login callback and later sync requests, so hosted Kite login/sync is not guaranteed until session state is moved to durable storage. Use the CSV/Console tradebook import and IBKR CSV import in the meantime.
 
 ## Existing v1.5.0 SQLite data migration
 
 Do not delete or overwrite your original SQLite database. Keep a separate backup.
 
-1. Deploy the Render API once so it creates the PostgreSQL schema.
+1. Deploy the Vercel API once so it creates the PostgreSQL schema.
 2. On a computer with Node.js 24+, check out this repository and install dependencies (`npm install`).
-3. Set `DATABASE_URL` in your shell to the same Supabase Session Pooler connection string used by Render.
+3. Set `DATABASE_URL` in your shell to the same Supabase Transaction Pooler connection string used by Vercel.
 4. Run:
    `npm run migrate:sqlite -- /absolute/path/to/portfolio.db`
 5. The script copies instruments, transactions, corporate actions, prices, RSU vests and broker holdings in a transaction, preserving IDs and resetting PostgreSQL sequences.
@@ -99,11 +62,11 @@ Other commands: `npm test`, `npm run build`, `npm run audit`.
 
 ## Zerodha setup
 1. Create an app at https://developers.kite.trade. Check Zerodha's current pricing for API access.
-2. For hosted use, set the redirect URL to `https://YOUR-API.onrender.com/api/kite/callback`.
-3. Put `KITE_API_KEY` and `KITE_API_SECRET` in Render's environment variables. Never commit them.
+2. For hosted use, set the redirect URL to `https://YOUR-API-PROJECT.vercel.app/api/kite/callback`.
+3. Put `KITE_API_KEY` and `KITE_API_SECRET` in the API Vercel project's environment variables. Never commit them.
 4. Open the **Add / Import** tab and choose **Log in to Zerodha**. After that, use **Sync holdings and prices**.
 
-Kite sessions expire daily (around 6 AM). Render restarts and free-tier sleep also clear the in-memory session, so log in again when needed. Login uses the official browser flow; do not automate your password or TOTP.
+Kite sessions expire daily (around 6 AM). On Vercel, in-memory sessions are not reliable across function instances; do not depend on hosted Kite sync until session persistence is redesigned. Login uses the official browser flow; do not automate your password or TOTP.
 
 ## Getting your full history
 The Kite API gives current holdings, not past trades. For cost basis, XIRR and tax:
@@ -124,12 +87,12 @@ How it behaves:
 - Only stocks and ETFs (`STK`) are imported. Options, futures, forex and cash rows are counted as ignored.
 - Each trade's price and commission are converted to INR at the ECB reference rate for that trade date (weekends use the previous business day). Rates come from [frankfurter.dev](https://frankfurter.dev); only the currency code and dates are sent. If rates can't be fetched, **nothing is imported**.
 - Re-uploading is safe, and trades are matched by IBKR Trade ID. A US ticker never merges with an NSE ticker of the same name.
-- **Prices:** fetched automatically (see Automatic price updates). Foreign prices can't be typed in. If a symbol has no quote it shows "No price yet" and keeps any earlier price.
+- **Prices:** fetched when you click **Update prices** (see Automatic price updates). Foreign prices can't be typed in. If a symbol has no quote it shows "No price yet" and keeps any earlier price.
 - Quotes are only for US-listed tickers that Yahoo recognises under the same symbol. Positions on other exchanges, or with unusual tickers, report "no quote".
 - Dividends and withholding tax are not imported. Add them by hand.
 
 ## Automatic price updates
-The server refreshes prices on startup and then every `AUTO_REFRESH_MINUTES` (default 30; set `0` to turn it off, or 5 to 1440). The header shows when prices were last updated and when the next automatic update is due, and **Update prices** runs everything now. The Holdings tab reloads by itself when new prices arrive.
+For Vercel, set `AUTO_REFRESH_MINUTES=0` and use the **Update prices** button; serverless in-memory timers are not reliable. The header shows the last update status; **Update prices** runs everything now. The Holdings tab reloads by itself when new prices arrive.
 - **US stocks (IBKR):** Yahoo Finance, in USD.
 - **NSE stocks and ETFs:** Yahoo Finance (`.NS`), in INR. This works without a Zerodha login, so rupee prices stay current after a restart.
 - **Mutual funds:** AMFI NAVs, checked at most every 6 hours since they are published once a day.
@@ -162,7 +125,7 @@ The company tab shows, for RSUs, each stock's **Total granted**, **Vested** and 
 - **The company tab** (named after the stock, for example **IBM**; with several companies it is "ESPP & RSU" with a chip per company) holds the detail in one place: the combined figures, then **ESPP purchases**, then **RSU grants and vests**.
   - ESPP purchases can be edited, deleted or added to, and **Add several months at once** takes one line per purchase, `month or date, units, price` (for example `2026-03, 1.08, 203.68`), pasted straight from a spreadsheet. A month is dated its last day, each line gets that day's market exchange rate (add a fourth number for your own), and pasting the same lines twice does not double them. If rates can't be fetched, nothing is added.
   - RSUs are described under RSUs below. Grants and vests are added at the bottom of the same tab.
-- Current prices update by themselves.
+- Current prices update when you click **Update prices**; background timers are disabled on Vercel.
 
 ## XIRR
 Every holding that has dated transactions gets an XIRR, worked out from those dates: IBKR trades, imported Console tradebooks, manual entries and RSU vests. Holdings under 30 days old are left out because annualising a few days is meaningless.
@@ -195,7 +158,7 @@ Use **Add a transaction**. Pick an asset class, then set a price per unit in the
 - **Foreign (IBKR) stocks:** gains use the exchange rate on each trade date, which is a reasonable approach but not necessarily the rule your CA will apply (Indian rules use specific TT buying rates). The 24-month long-term period in `LONG_TERM_MONTHS` is my assumption. Foreign assets also need Schedule FA disclosure, which this app doesn't produce. Check all of this with a CA.
 
 ## Security
-- Hosted API binds to `0.0.0.0` behind Render's HTTPS proxy; CORS is restricted to `WEB_ORIGIN`.
+- Hosted API binds to `0.0.0.0` behind Vercel's HTTPS proxy; CORS is restricted to `WEB_ORIGIN`.
 - Every API route except health and the Kite OAuth callback requires a valid Supabase access token.
 - The backend checks the token with Supabase Auth and enforces `SUPABASE_ALLOWED_USER_ID`; other authenticated accounts are rejected.
 - Database and Kite credentials are server-side environment variables only. Never commit them.
