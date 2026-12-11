@@ -1,6 +1,6 @@
 import { resolve } from "node:path";
 import { openDb, openPostgresDb } from "./db.js";
-import { buildApp } from "./app.js";
+import { buildApp } from "./build-app.js";
 
 const port = Number(process.env.PORT ?? 3000);
 if (!Number.isInteger(port) || port < 1024 || port > 65535) throw new Error("Invalid PORT");
