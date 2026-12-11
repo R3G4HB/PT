@@ -5,7 +5,7 @@ import pg from 'pg';
 const { Client } = pg;
 const { connectionString, readyBuffer } = workerData;
 
-const ready = new Int32Array(readyBuffer);
+const ready = new Int32Array(readyBuffer, 0, 2);
 let client;
 
 const write = (sab, payload) => {
@@ -28,12 +28,21 @@ const write = (sab, payload) => {
 };
 
 try {
+  // Parse connection details separately so the connection URL
+  // cannot override the explicit SSL configuration.
+  const dbUrl = new URL(connectionString);
+
   client = new Client({
-    connectionString,
-    ssl:
-      process.env.PGSSLMODE === 'disable'
-        ? false
-        : { rejectUnauthorized: false },
+    host: dbUrl.hostname,
+    port: Number(dbUrl.port || 5432),
+    user: decodeURIComponent(dbUrl.username),
+    password: decodeURIComponent(dbUrl.password),
+    database: dbUrl.pathname.slice(1),
+
+    ssl: {
+      rejectUnauthorized: false
+    },
+
     connectionTimeoutMillis: 15000,
     statement_timeout: 30000
   });
