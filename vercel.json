@@ -1,0 +1,6 @@
+{
+  "framework": "vite",
+  "installCommand": "npm install --include=dev",
+  "buildCommand": "npm run build -w web",
+  "outputDirectory": "web/dist"
+}

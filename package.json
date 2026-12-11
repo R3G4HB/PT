@@ -1,0 +1,21 @@
+{
+  "name": "portfolio-tracker",
+  "version": "1.6.0",
+  "private": true,
+  "workspaces": [
+    "server",
+    "web"
+  ],
+  "scripts": {
+    "dev:server": "npm run dev -w server",
+    "dev:web": "npm run dev -w web",
+    "test": "npm test -w server",
+    "build": "npm run build -w web && npm run typecheck -w server",
+    "audit": "npm audit",
+    "start": "npm run start -w server",
+    "migrate:sqlite": "node scripts/migrate-sqlite-to-postgres.mjs"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}

@@ -1,0 +1,27 @@
+services:
+  - type: web
+    name: portfolio-tracker-api
+    runtime: node
+    plan: free
+    buildCommand: npm install --include=dev && npm run typecheck -w server
+    startCommand: npm run start -w server
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: 24.13.0
+      - key: DATABASE_URL
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_ANON_KEY
+        sync: false
+      - key: SUPABASE_ALLOWED_USER_ID
+        sync: false
+      - key: WEB_ORIGIN
+        sync: false
+      - key: KITE_API_KEY
+        sync: false
+      - key: KITE_API_SECRET
+        sync: false
+      - key: AUTO_REFRESH_MINUTES
+        value: "30"
