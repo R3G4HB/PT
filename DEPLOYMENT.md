@@ -1,4 +1,4 @@
-# Portfolio Tracker v1.6.0 — Deployment checklist
+# Portfolio Tracker v1.6.2 — Deployment checklist
 
 Target: Vercel (frontend) + Render (API) + Supabase PostgreSQL + Supabase Auth.
 
@@ -34,6 +34,8 @@ The API creates its PostgreSQL schema on first boot.
    - `VITE_API_BASE_URL`: `https://YOUR-API.onrender.com` (no trailing slash).
    - `VITE_SUPABASE_URL`: Supabase Project URL.
    - `VITE_SUPABASE_ANON_KEY`: Supabase anon/public key.
+
+   **Google sign-in setup (required):** In Supabase, open Authentication → Sign In / Providers → Google and enable Google. Add the Google OAuth Client ID and Client Secret from Google Cloud Console. In Authentication → URL Configuration, add your Vercel production URL (for example `https://your-project.vercel.app`) to the Redirect URLs allow list. In Google Cloud Console, add Supabase's callback URL shown in the Google provider settings as an Authorized redirect URI. The app then signs in using the Google account and returns to the Vercel site.
 4. Deploy. Sign in with the account created in Supabase.
 
 If environment variables change, redeploy the Vercel frontend.

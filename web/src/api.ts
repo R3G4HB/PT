@@ -1,4 +1,5 @@
-import { supabase } from "./auth";
+/// <reference types="vite/client" />
+import { supabase } from "./auth.js";
 
 export type AssetClass =
   | "EQUITY" | "FOREIGN_EQUITY" | "MF_EQUITY" | "MF_DEBT" | "GOLD" | "SGB" | "BOND"

@@ -1,8 +1,8 @@
-# Portfolio Tracker v1.6.0 (Zerodha, India)
+# Portfolio Tracker v1.6.2 (Zerodha, India)
 
-A personal portfolio tracker for Indian and US investments. v1.6.0 adds a hosted deployment path using **Vercel + Render + Supabase PostgreSQL + Supabase Auth**, while retaining the existing portfolio UI, FIFO/XIRR/tax domain, Zerodha and IBKR imports, ESPP/RSU tracking, AMFI and quote synchronization.
+A personal portfolio tracker for Indian and US investments. v1.6.2 adds a hosted deployment path using **Vercel + Render + Supabase PostgreSQL + Supabase Auth**, while retaining the existing portfolio UI, FIFO/XIRR/tax domain, Zerodha and IBKR imports, ESPP/RSU tracking, AMFI and quote synchronization.
 
-## v1.6.0 architecture
+## v1.6.2 architecture
 
 - **Frontend:** React + Vite, hosted on Vercel.
 - **API:** Fastify + Node.js, hosted on Render.
